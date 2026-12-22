@@ -78,6 +78,22 @@ TEST(uint128_t, host_arithmetic) {
       EXPECT_EQ(z.hilo_.lo, i);
     }
   }
+
+  // bit-63 carry in udiv128 division
+  {
+    uint64_t rem = 0;
+    uint64_t const high = static_cast<uint64_t>(1) << 63;
+    uint64_t const divisor = (static_cast<uint64_t>(1) << 63) + 1;
+    uint64_t q = udiv128(high, 0, divisor, &rem);
+    EXPECT_EQ(q, static_cast<uint64_t>(0xFFFFFFFFFFFFFFFEULL));
+    EXPECT_EQ(rem, static_cast<uint64_t>(2));
+
+    T dividend(0, high);
+    uint64_t divmod_rem = 0;
+    uint64_t divmod_q = dividend.divmod(divmod_rem, divisor);
+    EXPECT_EQ(divmod_q, static_cast<uint64_t>(0xFFFFFFFFFFFFFFFEULL));
+    EXPECT_EQ(divmod_rem, static_cast<uint64_t>(2));
+  }
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////

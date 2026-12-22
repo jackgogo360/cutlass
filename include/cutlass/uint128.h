@@ -107,10 +107,13 @@ uint64_t udiv128(uint64_t high, uint64_t low, uint64_t divisor, uint64_t *remain
     else {
       r = ((low >> i) & bit);
     }
+    uint64_t carry = remainder >> 63;
     remainder = (remainder << 1) | r;
-    if (remainder >= divisor) {
+    if (carry || remainder >= divisor) {
       remainder -= divisor;
-      quotient |= (bit << i);
+      if (i < 64) {
+        quotient |= (bit << i);
+      }
     }
   }
   *remainder_ptr = remainder;
